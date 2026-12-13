@@ -162,43 +162,13 @@ return {
           end,
         },
 
-        -- Python: basedpyright for types/completion/hover, ruff for linting/formatting/imports
-        basedpyright = {
-          settings = {
-            basedpyright = {
-              disableOrganizeImports = true, -- ruff handles imports
-              analysis = {
-                typeCheckingMode = 'standard', -- the default ('recommended') is very noisy
-                diagnosticMode = 'openFilesOnly',
-              },
-            },
-          },
-          -- Point basedpyright at the project's virtualenv:
-          -- $VIRTUAL_ENV if one is activated, otherwise .venv/ or venv/ in the project root.
-          before_init = function(_, config)
-            local venv = os.getenv('VIRTUAL_ENV')
-            if not venv and config.root_dir then
-              for _, name in ipairs({ '.venv', 'venv' }) do
-                local candidate = config.root_dir .. '/' .. name
-                if vim.uv.fs_stat(candidate .. '/bin/python') then
-                  venv = candidate
-                  break
-                end
-              end
-            end
-            if venv then
-              -- Mutate in place: the client holds a reference to this settings table
-              config.settings = config.settings or {}
-              config.settings.python = vim.tbl_extend('force', config.settings.python or {}, {
-                pythonPath = venv .. '/bin/python',
-              })
-            end
-          end,
-        },
+        -- Python: ty for types/completion/hover (fast, Rust; finds uv's .venv itself),
+        -- ruff for linting/formatting/imports
+        ty = {},
 
         ruff = {
           on_attach = function(client)
-            client.server_capabilities.hoverProvider = false -- use basedpyright's hover
+            client.server_capabilities.hoverProvider = false -- use ty's hover
           end,
         },
       }
@@ -243,10 +213,10 @@ return {
       })
 
       -- mason-lspconfig v2 auto-enables every Mason-installed server.
-      -- Exclude qmlls (configured above) and jedi (replaced by basedpyright).
+      -- Exclude qmlls (configured above) and the unused Python servers (replaced by ty).
       require('mason-lspconfig').setup({
         automatic_enable = {
-          exclude = { 'qmlls', 'jedi_language_server' },
+          exclude = { 'qmlls', 'jedi_language_server', 'basedpyright' },
         },
       })
 
