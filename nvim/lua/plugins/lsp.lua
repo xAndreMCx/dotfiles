@@ -18,10 +18,12 @@ return {
 
   {
     -- Main LSP Configuration
+    -- nvim-lspconfig now only provides default server configs (lsp/*.lua); setup is done
+    -- with Neovim's native vim.lsp.config / vim.lsp.enable (0.11+).
     'neovim/nvim-lspconfig',
     dependencies = {
-      { 'williamboman/mason.nvim', config = true }, -- NOTE: Must be loaded before dependants
-      'williamboman/mason-lspconfig.nvim',
+      { 'mason-org/mason.nvim', config = true }, -- NOTE: Must be loaded before dependants
+      'mason-org/mason-lspconfig.nvim',
       'WhoIsSethDaniel/mason-tool-installer.nvim',
 
       -- Useful status updates for LSP.
@@ -32,8 +34,8 @@ return {
         },
       } },
 
-      -- Allows extra capabilities provided by nvim-cmp
-      'hrsh7th/cmp-nvim-lsp',
+      -- Provides extra completion capabilities to the language servers
+      'saghen/blink.cmp',
     },
     config = function()
       --  This function gets run when an LSP attaches to a particular buffer.
@@ -86,7 +88,7 @@ return {
           -- word under your cursor when your cursor rests there for a little while.
           -- When you move your cursor, the highlights will be cleared (the second autocommand).
           local client = vim.lsp.get_client_by_id(event.data.client_id)
-          if client and client.supports_method(vim.lsp.protocol.Methods.textDocument_documentHighlight) then
+          if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_documentHighlight) then
             local highlight_augroup = vim.api.nvim_create_augroup('kickstart-lsp-highlight', { clear = false })
             vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
               buffer = event.buf,
@@ -111,7 +113,7 @@ return {
 
           -- The following code creates a keymap to toggle inlay hints in your
           -- code, if the language server you are using supports them
-          if client and client.supports_method(vim.lsp.protocol.Methods.textDocument_inlayHint) then
+          if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_inlayHint) then
             map('<leader>th', function()
               vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = event.buf }))
             end, '[T]oggle Inlay [H]ints')
@@ -119,49 +121,14 @@ return {
         end,
       })
 
-      -- Change diagnostic symbols in the sign column (gutter)
-      -- if vim.g.have_nerd_font then
-      --   local signs = { Error = '', Warn = '', Hint = '', Info = '' }
-      --   for type, icon in pairs(signs) do
-      --     local hl = 'DiagnosticSign' .. type
-      --     vim.fn.sign_define(hl, { text = icon, texthl = hl, numhl = hl })
-      --   end
-      -- end
-
-      -- LSP servers and clients are able to communicate to each other what features they support.
-      --  By default, Neovim doesn't support everything that is in the LSP specification.
-      --  When you add nvim-cmp, luasnip, etc. Neovim now has *more* capabilities.
-      --  So, we create new capabilities with nvim cmp, and then broadcast that to the servers.
-      local capabilities = vim.lsp.protocol.make_client_capabilities()
-      capabilities = vim.tbl_deep_extend('force', capabilities, require('cmp_nvim_lsp').default_capabilities())
-
       -- Enable the following language servers
       --  Feel free to add/remove any LSPs that you want here. They will automatically be installed.
       --
-      --  Add any additional override configuration in the following tables. Available keys are:
-      --  - cmd (table): Override the default command used to start the server
-      --  - filetypes (table): Override the default list of associated filetypes for the server
-      --  - capabilities (table): Override fields in capabilities. Can be used to disable certain LSP features.
-      --  - settings (table): Override the default settings passed when initializing the server.
-      --        For example, to see the options for `lua_ls`, you could go to: https://luals.github.io/wiki/settings/
+      --  Each entry is merged on top of nvim-lspconfig's defaults (see `:help lspconfig-all`).
+      --  Available keys: cmd, filetypes, root_markers, capabilities, settings, on_attach, before_init, ...
+      --  See `:help vim.lsp.Config`.
       local servers = {
-        -- clangd = {},
-        -- gopls = {},
-        -- pyright = {},
-        -- rust_analyzer = {},
-        -- ... etc. See `:help lspconfig-all` for a list of all the pre-configured LSPs
-        --
-        -- Some languages (like typescript) have entire language plugins that can be useful:
-        --    https://github.com/pmizio/typescript-tools.nvim
-        --
-        -- But for many setups, the LSP (`ts_ls`) will work just fine
-        -- ts_ls = {},
-        --
-
         lua_ls = {
-          -- cmd = {...},
-          -- filetypes = { ...},
-          -- capabilities = {},
           settings = {
             Lua = {
               completion = {
@@ -183,7 +150,7 @@ return {
                 command = 'tinymist.pinMain',
                 arguments = { vim.api.nvim_buf_get_name(0) },
               }, { bufnr = bufnr })
-            end, { desc = '[T]inymist [P]in', noremap = true })
+            end, { buffer = bufnr, desc = '[T]inymist [P]in' })
 
             vim.keymap.set('n', '<leader>tu', function()
               client:exec_cmd({
@@ -191,11 +158,49 @@ return {
                 command = 'tinymist.pinMain',
                 arguments = { vim.v.null },
               }, { bufnr = bufnr })
-            end, { desc = '[T]inymist [U]npin', noremap = true })
+            end, { buffer = bufnr, desc = '[T]inymist [U]npin' })
           end,
         },
 
-        -- qmlls is set up explicitly below to bypass mason
+        -- Python: basedpyright for types/completion/hover, ruff for linting/formatting/imports
+        basedpyright = {
+          settings = {
+            basedpyright = {
+              disableOrganizeImports = true, -- ruff handles imports
+              analysis = {
+                typeCheckingMode = 'standard', -- the default ('recommended') is very noisy
+                diagnosticMode = 'openFilesOnly',
+              },
+            },
+          },
+          -- Point basedpyright at the project's virtualenv:
+          -- $VIRTUAL_ENV if one is activated, otherwise .venv/ or venv/ in the project root.
+          before_init = function(_, config)
+            local venv = os.getenv('VIRTUAL_ENV')
+            if not venv and config.root_dir then
+              for _, name in ipairs({ '.venv', 'venv' }) do
+                local candidate = config.root_dir .. '/' .. name
+                if vim.uv.fs_stat(candidate .. '/bin/python') then
+                  venv = candidate
+                  break
+                end
+              end
+            end
+            if venv then
+              -- Mutate in place: the client holds a reference to this settings table
+              config.settings = config.settings or {}
+              config.settings.python = vim.tbl_extend('force', config.settings.python or {}, {
+                pythonPath = venv .. '/bin/python',
+              })
+            end
+          end,
+        },
+
+        ruff = {
+          on_attach = function(client)
+            client.server_capabilities.hoverProvider = false -- use basedpyright's hover
+          end,
+        },
       }
 
       -- Ensure the servers and tools above are installed
@@ -214,28 +219,38 @@ return {
       })
       require('mason-tool-installer').setup({ ensure_installed = ensure_installed })
 
+      -- Advertise blink.cmp's completion capabilities to every server
+      vim.lsp.config('*', { capabilities = require('blink.cmp').get_lsp_capabilities() })
+
+      for name, cfg in pairs(servers) do
+        -- Run nvim-lspconfig's default on_attach (if any) as well as ours
+        local default_on_attach = vim.lsp.config[name] and vim.lsp.config[name].on_attach
+        if cfg.on_attach and type(default_on_attach) == 'function' then
+          local own_on_attach = cfg.on_attach
+          cfg.on_attach = function(client, bufnr)
+            default_on_attach(client, bufnr)
+            own_on_attach(client, bufnr)
+          end
+        end
+        vim.lsp.config(name, cfg)
+      end
+
+      -- qmlls: use the custom qml-language-server binary instead of Mason/Qt's qmlls
+      vim.lsp.config('qmlls', {
+        cmd = { '/home/andre/go/bin/qml-language-server' },
+        filetypes = { 'qml', 'qmljs' },
+        root_markers = { 'shell.qml', 'qmldir', '.git' },
+      })
+
+      -- mason-lspconfig v2 auto-enables every Mason-installed server.
+      -- Exclude qmlls (configured above) and jedi (replaced by basedpyright).
       require('mason-lspconfig').setup({
-        handlers = {
-          function(server_name)
-            local server = servers[server_name] or {}
-            server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
-            require('lspconfig')[server_name].setup(server)
-          end,
-          qmlls = function()
-            -- do nothing to prevent mason from setting up Qt's qmlls
-          end,
+        automatic_enable = {
+          exclude = { 'qmlls', 'jedi_language_server' },
         },
       })
 
-      -- Set up qmlls explicitly to bypass mason's overrides
-      require('lspconfig').qmlls.setup({
-        cmd = { '/home/andre/go/bin/qml-language-server' },
-        filetypes = { 'qml', 'qmljs' },
-        root_dir = function(fname)
-          return require('lspconfig.util').root_pattern('shell.qml', 'qmldir', '.git')(fname)
-        end,
-        capabilities = capabilities,
-      })
+      vim.lsp.enable(vim.list_extend(vim.tbl_keys(servers), { 'qmlls' }))
     end,
   },
 
@@ -273,22 +288,23 @@ return {
       end,
       formatters_by_ft = {
         lua = { 'stylua' },
-        -- Conform can also run multiple formatters sequentially
-        -- python = { "isort", "black" },
+        -- Sort imports, then format (lint autofixes are available via <leader>ca)
+        python = { 'ruff_organize_imports', 'ruff_format' },
         --
         -- You can use 'stop_after_first' to run the first available formatter from the list
         -- javascript = { "prettierd", "prettier", stop_after_first = true },
 
-        qmlls = { 'qmlformat' },
+        qml = { 'qmlformat' },
       },
     },
   },
 
   { -- Autocompletion
-    'hrsh7th/nvim-cmp',
-    event = 'InsertEnter',
+    'saghen/blink.cmp',
+    event = 'VimEnter',
+    version = '1.*', -- release tags ship a prebuilt Rust fuzzy matcher
     dependencies = {
-      -- Snippet Engine & its associated nvim-cmp source
+      -- Snippet Engine
       {
         'L3MON4D3/LuaSnip',
         build = (function()
@@ -311,92 +327,50 @@ return {
           --   end,
           -- },
         },
+        opts = {},
       },
-      'saadparwaiz1/cmp_luasnip',
-
-      -- Adds other completion capabilities.
-      --  nvim-cmp does not ship with all sources by default. They are split
-      --  into multiple repos for maintenance purposes.
-      'hrsh7th/cmp-nvim-lsp',
-      'hrsh7th/cmp-path',
+      'folke/lazydev.nvim',
     },
-    config = function()
-      -- See `:help cmp`
-      local cmp = require('cmp')
-      local luasnip = require('luasnip')
-      luasnip.config.setup({})
+    --- @module 'blink.cmp'
+    --- @type blink.cmp.Config
+    opts = {
+      keymap = {
+        -- 'default' preset:
+        --  <C-y>: accept         <C-space>: open menu / docs
+        --  <C-n>/<C-p>: next/prev <C-b>/<C-f>: scroll docs
+        --  <C-e>: hide            <C-k>: toggle signature help
+        --  <Tab>/<S-Tab>: jump forward/back in a snippet
+        -- See `:help blink-cmp-config-keymap`
+        preset = 'default',
 
-      cmp.setup({
-        snippet = {
-          expand = function(args)
-            luasnip.lsp_expand(args.body)
-          end,
+        -- Move to the right / left of each snippet expansion location
+        ['<C-l>'] = { 'snippet_forward', 'fallback' },
+        ['<C-h>'] = { 'snippet_backward', 'fallback' },
+      },
+
+      appearance = {
+        nerd_font_variant = 'mono',
+      },
+
+      completion = {
+        -- Show documentation for the selected item automatically
+        documentation = { auto_show = true, auto_show_delay_ms = 300 },
+      },
+
+      sources = {
+        default = { 'lsp', 'path', 'snippets', 'lazydev' },
+        providers = {
+          lazydev = { name = 'LazyDev', module = 'lazydev.integrations.blink', score_offset = 100 },
         },
-        completion = { completeopt = 'menu,menuone,noinsert' },
+      },
 
-        -- For an understanding of why these mappings were
-        -- chosen, you will need to read `:help ins-completion`
-        --
-        -- No, but seriously. Please read `:help ins-completion`, it is really good!
-        mapping = cmp.mapping.preset.insert({
-          -- Select the [n]ext item
-          ['<C-n>'] = cmp.mapping.select_next_item(),
-          -- Select the [p]revious item
-          ['<C-p>'] = cmp.mapping.select_prev_item(),
+      snippets = { preset = 'luasnip' },
 
-          -- Scroll the documentation window [b]ack / [f]orward
-          ['<C-b>'] = cmp.mapping.scroll_docs(-4),
-          ['<C-f>'] = cmp.mapping.scroll_docs(4),
+      -- Rust fuzzy matcher, with a Lua fallback (and a warning) if the binary is unavailable
+      fuzzy = { implementation = 'prefer_rust_with_warning' },
 
-          -- Accept ([y]es) the completion.
-          --  This will auto-import if your LSP supports it.
-          --  This will expand snippets if the LSP sent a snippet.
-          ['<C-y>'] = cmp.mapping.confirm({ select = true }),
-
-          -- If you prefer more traditional completion keymaps,
-          -- you can uncomment the following lines
-          --['<CR>'] = cmp.mapping.confirm { select = true },
-          --['<Tab>'] = cmp.mapping.select_next_item(),
-          --['<S-Tab>'] = cmp.mapping.select_prev_item(),
-
-          -- Manually trigger a completion from nvim-cmp.
-          --  Generally you don't need this, because nvim-cmp will display
-          --  completions whenever it has completion options available.
-          ['<C-Space>'] = cmp.mapping.complete({}),
-
-          -- Think of <c-l> as moving to the right of your snippet expansion.
-          --  So if you have a snippet that's like:
-          --  function $name($args)
-          --    $body
-          --  end
-          --
-          -- <c-l> will move you to the right of each of the expansion locations.
-          -- <c-h> is similar, except moving you backwards.
-          ['<C-l>'] = cmp.mapping(function()
-            if luasnip.expand_or_locally_jumpable() then
-              luasnip.expand_or_jump()
-            end
-          end, { 'i', 's' }),
-          ['<C-h>'] = cmp.mapping(function()
-            if luasnip.locally_jumpable(-1) then
-              luasnip.jump(-1)
-            end
-          end, { 'i', 's' }),
-
-          -- For more advanced Luasnip keymaps (e.g. selecting choice nodes, expansion) see:
-          --    https://github.com/L3MON4D3/LuaSnip?tab=readme-ov-file#keymaps
-        }),
-        sources = {
-          {
-            name = 'lazydev',
-            -- set group index to 0 to skip loading LuaLS completions as lazydev recommends it
-            group_index = 0,
-          },
-          { name = 'nvim_lsp' },
-          { name = 'luasnip' },
-          { name = 'path' },
-        },
-      })
-    end,
+      -- Show function signature while typing arguments
+      signature = { enabled = true },
+    },
   },
 }

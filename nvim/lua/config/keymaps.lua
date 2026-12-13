@@ -39,7 +39,7 @@ vim.keymap.set('n', '<leader>tw', ':set wrap!<CR>', { desc = '[T]oggle word [w]r
 vim.keymap.set('n', '<Tab>', ':bnext<CR>', { desc = 'Move to next buffer', silent = true })
 vim.keymap.set('n', '<S-Tab>', ':bprevious<CR>', { desc = 'Move to previous buffer', silent = true })
 vim.keymap.set('n', '<leader>x', ':bdelete!<CR>', { desc = 'Close current buffer', silent = true })
-vim.keymap.set('n', '<leader>b', '<cmd> enew <CR>', { desc = 'Create new buffer', silent = true })
+vim.keymap.set('n', '<leader>n', '<cmd> enew <CR>', { desc = 'Create [n]ew buffer', silent = true })
 
 -- Spell check
 vim.keymap.set('n', '<leader>ts', function()

@@ -9,7 +9,7 @@ return {
     end,
 
     keys = {
-      { '<leader>tp', ':TypstPreviewToggle<CR>', 'n', desc = '[T]oggle Typst [p]review', silent = true },
+      { '<leader>tp', ':TypstPreviewToggle<CR>', desc = '[T]oggle Typst [p]review', silent = true },
     },
   },
 }
