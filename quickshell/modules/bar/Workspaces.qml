@@ -14,7 +14,7 @@ Item {
   property int margin: 5
   property color text_color: "#{{colors.fg_main}}"
 
-  implicitHeight: Config.bar_height
+  implicitHeight: Config.pill_height
   implicitWidth: rowLayout.width + 2 * margin
 
   Connections {
@@ -31,7 +31,7 @@ Item {
   Rectangle {
     anchors.fill: parent
     color: background_color
-    radius: Config.bar_height
+    radius: Config.pill_height
 
     RowLayout {
       id: rowLayout

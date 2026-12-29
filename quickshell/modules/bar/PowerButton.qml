@@ -7,10 +7,10 @@ import qs.modules.common
 
 Rectangle {
   id: root
-  implicitWidth: Config.bar_height
-  implicitHeight: Config.bar_height
+  implicitWidth: Config.pill_height
+  implicitHeight: Config.pill_height
   color: mouseArea.containsMouse ? "#{{colors.red}}" : "transparent"
-  radius: Config.bar_height
+  radius: Config.pill_height
 
   MaterialIcon {
     anchors.centerIn: parent

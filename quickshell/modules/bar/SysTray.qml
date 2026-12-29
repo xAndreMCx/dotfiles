@@ -8,7 +8,7 @@ import qs.modules.bar
 
 Item {
   id: root
-  implicitHeight: Config.bar_height
+  implicitHeight: Config.pill_height
   implicitWidth: layout.width
 
   RowLayout {
@@ -21,8 +21,8 @@ Item {
 
       delegate: MouseArea {
         id: trayItemRoot
-        implicitWidth: Config.bar_height * 0.7
-        implicitHeight: Config.bar_height * 0.7
+        implicitWidth: Config.pill_height * 0.7
+        implicitHeight: Config.pill_height * 0.7
         
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton

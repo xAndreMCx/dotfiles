@@ -8,9 +8,9 @@ Rectangle {
 
   property int margin: 10
   implicitWidth: row.width + 2 * margin
-  implicitHeight: Config.bar_height
+  implicitHeight: Config.pill_height
   color: "#{{colors.bg_surface}}"
-  radius: Config.bar_height
+  radius: Config.pill_height
 
   RowLayout {
     id: row
@@ -20,6 +20,7 @@ Rectangle {
     Network {}
     Bluetooth {}
     Volume {}
+    Mic {}
     {%- if device == "laptop" %}
     Brightness {}
     Battery {}

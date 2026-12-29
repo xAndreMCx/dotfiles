@@ -18,9 +18,9 @@ Rectangle {
   Layout.preferredWidth: width
 
   color: (mouseArea.containsMouse || active) ? workspace_color : "transparent"
-  height: Config.bar_height
-  radius: Config.bar_height
-  width: Config.bar_height
+  height: Config.pill_height
+  radius: Config.pill_height
+  width: Config.pill_height
 
   Text {
     anchors.centerIn: parent

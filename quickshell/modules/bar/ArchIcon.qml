@@ -5,8 +5,8 @@ import "../../"
 // TODO: make this a button that launches rofi
 Rectangle {
   id: root
-  implicitHeight: Config.bar_height
-  implicitWidth: Config.bar_height
+  implicitHeight: Config.pill_height
+  implicitWidth: Config.pill_height
   color: "transparent"
 
   IconImage {

@@ -1,6 +1,7 @@
 import Quickshell
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Effects
 import Quickshell.Wayland
 
 import qs
@@ -15,7 +16,8 @@ Scope {
     screen: root.modelData
 
     color: "transparent"
-    implicitHeight: Config.bar_height
+    implicitHeight: Config.bar_height + Config.bar_corner_radius + 16
+    exclusiveZone: Config.bar_height
     WlrLayershell.namespace: "bar-" + root.modelData.name
 
     anchors {
@@ -24,22 +26,149 @@ Scope {
       top: true
     }
 
-    // Left Pill
+    mask: Region {
+      Region { item: leftPill }
+      Region { item: middlePill }
+      Region { item: rightPill }
+      Region { item: leftCorner }
+      Region { item: rightCorner }
+    }
+
+    // Bar background silhouette (pills, fillets, and corner fillets)
     Item {
+      id: barBackground
+      anchors.fill: parent
+
+      // Left Pill Background
+      Rectangle {
+        id: leftPillBg
+        anchors {
+          left: parent.left
+          top: parent.top
+        }
+        width: leftPill.width
+        height: Config.bar_height
+        color: "#{{colors.bg_main}}"
+        bottomRightRadius: Config.bar_height / 2
+      }
+
+      RoundCorner {
+        corner: RoundCorner.CornerEnum.TopLeft
+        size: Config.bar_height / 2
+        color: "#{{colors.bg_main}}"
+        anchors {
+          left: leftPillBg.right
+          top: parent.top
+        }
+      }
+
+      // Center Pill Background
+      RoundCorner {
+        corner: RoundCorner.CornerEnum.TopRight
+        size: Config.bar_height / 2
+        color: "#{{colors.bg_main}}"
+        anchors {
+          right: middlePillBg.left
+          top: parent.top
+        }
+      }
+
+      Rectangle {
+        id: middlePillBg
+        anchors {
+          horizontalCenter: parent.horizontalCenter
+          top: parent.top
+        }
+        width: middlePill.width
+        height: Config.bar_height
+        color: "#{{colors.bg_main}}"
+        bottomLeftRadius: Config.bar_height / 2
+        bottomRightRadius: Config.bar_height / 2
+      }
+
+      RoundCorner {
+        corner: RoundCorner.CornerEnum.TopLeft
+        size: Config.bar_height / 2
+        color: "#{{colors.bg_main}}"
+        anchors {
+          left: middlePillBg.right
+          top: parent.top
+        }
+      }
+
+      // Right Pill Background
+      RoundCorner {
+        corner: RoundCorner.CornerEnum.TopRight
+        size: Config.bar_height / 2
+        color: "#{{colors.bg_main}}"
+        anchors {
+          right: rightPillBg.left
+          top: parent.top
+        }
+      }
+
+      Rectangle {
+        id: rightPillBg
+        anchors {
+          right: parent.right
+          top: parent.top
+        }
+        width: rightPill.width
+        height: Config.bar_height
+        color: "#{{colors.bg_main}}"
+        bottomLeftRadius: Config.bar_height / 2
+      }
+
+      // Top-Left Screen Fillet
+      RoundCorner {
+        id: leftCorner
+        corner: RoundCorner.CornerEnum.TopLeft
+        size: Config.bar_corner_radius
+        color: "#{{colors.bg_main}}"
+        anchors {
+          left: parent.left
+          top: parent.top
+          topMargin: Config.bar_height
+        }
+      }
+
+      // Top-Right Screen Fillet
+      RoundCorner {
+        id: rightCorner
+        corner: RoundCorner.CornerEnum.TopRight
+        size: Config.bar_corner_radius
+        color: "#{{colors.bg_main}}"
+        anchors {
+          right: parent.right
+          top: parent.top
+          topMargin: Config.bar_height
+        }
+      }
+    }
+
+    // Soft ambient drop shadow matching VolumeMenu
+    MultiEffect {
+      source: barBackground
+      anchors.fill: barBackground
+      shadowEnabled: true
+      shadowColor: "#000000"
+      shadowOpacity: 0.5
+      shadowBlur: 0.6
+      shadowVerticalOffset: 4
+      shadowHorizontalOffset: 0
+      z: -1
+    }
+
+    // Left Pill Foreground
+    Item {
+      id: leftPill
       anchors {
         left: parent.left
         top: parent.top
-        bottom: parent.bottom
       }
-      width: leftBar.implicitWidth + (Config.bar_height)
-
-      Rectangle {
-        color: "#{{colors.bg_main}}"
-        bottomRightRadius: Config.bar_height / 2
-
-        width: parent.width
-        height: Config.bar_height
-      }
+      width: leftBar.implicitWidth + Config.bar_height
+      height: Config.bar_height
+      z: 1
 
       RowLayout {
         id: leftBar
@@ -51,47 +180,19 @@ Scope {
         Workspaces {
           target_screen: root.modelData
         }
-
       }
-
-      RoundCorner {
-        corner: RoundCorner.CornerEnum.TopLeft
-        size: parent.height / 2
-        color: "#{{colors.bg_main}}"
-
-        anchors {
-          left: parent.right
-        }
-      }
-
     }
 
-    // Center Pill
+    // Center Pill Foreground
     Item {
+      id: middlePill
       anchors {
         horizontalCenter: parent.horizontalCenter
         top: parent.top
-        bottom: parent.bottom
       }
       width: middleBar.implicitWidth + (Config.bar_height * 2)
-
-      Rectangle {
-        color: "#{{colors.bg_main}}"
-        bottomRightRadius: Config.bar_height / 2
-        bottomLeftRadius: Config.bar_height / 2
-        width: parent.width
-        height: parent.height
-      }
-
-      RoundCorner {
-        corner: RoundCorner.CornerEnum.TopRight
-        size: parent.height / 2
-        color: "#{{colors.bg_main}}"
-
-        anchors {
-          right: parent.left
-        }
-      }
+      height: Config.bar_height
+      z: 1
 
       RowLayout {
         id: middleBar
@@ -102,43 +203,18 @@ Scope {
           color: "#{{colors.fg_main}}"
         }
       }
-
-      RoundCorner {
-        corner: RoundCorner.CornerEnum.TopLeft
-        size: parent.height / 2
-        color: "#{{colors.bg_main}}"
-
-        anchors {
-          left: parent.right
-        }
-      }
     }
 
-    // Right Pill
+    // Right Pill Foreground
     Item {
+      id: rightPill
       anchors {
         right: parent.right
         top: parent.top
-        bottom: parent.bottom
       }
       width: rightBar.implicitWidth + (Config.bar_corner_radius * 2)
-
-      RoundCorner {
-        corner: RoundCorner.CornerEnum.TopRight
-        size: parent.height / 2
-        color: "#{{colors.bg_main}}"
-
-        anchors {
-          right: parent.left
-        }
-      }
-
-      Rectangle {
-        color: "#{{colors.bg_main}}"
-        bottomLeftRadius: Config.bar_height / 2
-        width: parent.width
-        height: parent.height
-      }
+      height: Config.bar_height
+      z: 1
 
       RowLayout {
         id: rightBar
@@ -151,44 +227,6 @@ Scope {
         SysInfo {}
         DateTime {}
         PowerButton {}
-      }
-    }
-  }
-
-  // Top inner corners
-  PanelWindow {
-    screen: root.modelData
-    color: "transparent"
-    exclusionMode: ExclusionMode.Ignore
-    implicitHeight: Config.bar_corner_radius
-    WlrLayershell.namespace: "bar_corners-" + root.modelData.name
-    margins {
-      top: Config.bar_height
-    }
-
-    anchors {
-      left: true
-      right: true
-      top: true
-    }
-
-    RoundCorner {
-      corner: RoundCorner.CornerEnum.TopLeft
-      size: parent.height
-      color: "#{{colors.bg_main}}"
-
-      anchors {
-        left: parent.left
-      }
-    }
-
-    RoundCorner {
-      corner: RoundCorner.CornerEnum.TopRight
-      size: parent.height
-      color: "#{{colors.bg_main}}"
-
-      anchors {
-        right: parent.right
       }
     }
   }

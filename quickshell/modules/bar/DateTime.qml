@@ -7,7 +7,7 @@ import qs.modules.common
 Item {
   id: root
   implicitWidth: row.width
-  implicitHeight: Config.bar_height
+  implicitHeight: Config.pill_height
 
   RowLayout {
     id: row

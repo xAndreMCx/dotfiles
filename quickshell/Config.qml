@@ -5,7 +5,8 @@ import QtQuick
 Singleton {
   id: root
 
-  readonly property int bar_height: 22
+  readonly property int bar_height: 26
+  readonly property int pill_height: 22
   readonly property int rounding: 10
   readonly property int bar_corner_radius: 20
   readonly property QtObject colors: QtObject {
@@ -22,7 +23,7 @@ Singleton {
   }
   readonly property string font_family: "JetBrains Mono Nerd Font"
   readonly property int font_size: 12
-  readonly property int icon_size: 0.75 * bar_height
+  readonly property int icon_size: 0.75 * pill_height
 
   SystemClock {
     id: clock

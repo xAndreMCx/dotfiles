@@ -13,7 +13,7 @@ Item {
 
   readonly property var battery: UPower.devices.values.filter(device => device.isLaptopBattery)[0]
 
-  implicitHeight: Config.bar_height
+  implicitHeight: Config.pill_height
   implicitWidth: row.width
 
   // function formatSecs(seconds) {

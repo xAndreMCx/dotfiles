@@ -5,9 +5,9 @@ import qs.modules.common
 
 Rectangle {
   id: root
-  implicitHeight: Config.bar_height
-  implicitWidth: Config.bar_height
-  radius: Config.bar_height
+  implicitHeight: Config.pill_height
+  implicitWidth: Config.pill_height
+  radius: Config.pill_height
   color: mouseArea.containsMouse ? "#{{colors.primary}}" : "#{{colors.bg_surface}}"
 
 

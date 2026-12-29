@@ -1,0 +1,16 @@
+module qs.modules.bar
+ArchIcon 1.0 ArchIcon.qml
+Bar 1.0 Bar.qml
+Battery 1.0 Battery.qml
+Bluetooth 1.0 Bluetooth.qml
+Brightness 1.0 Brightness.qml
+DateTime 1.0 DateTime.qml
+Mic 1.0 Mic.qml
+Network 1.0 Network.qml
+PowerButton 1.0 PowerButton.qml
+SysInfo 1.0 SysInfo.qml
+SysTray 1.0 SysTray.qml
+Volume 1.0 Volume.qml
+WindowTitle 1.0 WindowTitle.qml
+Workspace 1.0 Workspace.qml
+Workspaces 1.0 Workspaces.qml
