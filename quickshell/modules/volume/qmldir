@@ -1,0 +1,5 @@
+module qs.modules.volume
+VolumeEntry 1.0 VolumeEntry.qml
+VolumeMenu 1.0 VolumeMenu.qml
+VolumeOSD 1.0 VolumeOSD.qml
+VolumeSection 1.0 VolumeSection.qml

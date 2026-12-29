@@ -1,0 +1,6 @@
+module qs.modules.common
+singleton Audio 1.0 Audio.qml
+MaterialIcon 1.0 MaterialIcon.qml
+MySlider 1.0 MySlider.qml
+RoundCorner 1.0 RoundCorner.qml
+VolumeBar 1.0 VolumeBar.qml
