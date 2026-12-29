@@ -16,29 +16,28 @@ bombadil_vars = {source = "bombadil", target = ".config/bombadil"}
 scripts = {source = "scripts", target = ".config/scripts"}
 lazygit = {source = "lazygit", target = ".config/lazygit"}
 zellij = {source = "zellij", target = ".config/zellij"}
+dunst = {source = "dunst", target = ".config/dunst"}
+hyprland = {source = "hyprland", target = ".config/hypr"}
+wezterm = {source = "wezterm", target = ".config/wezterm"}
+quickshell = {source = "quickshell", target = ".config/quickshell"}
 
 [profiles.desktop]
 vars = ["bombadil/desktop_vars.toml"]
 
 [profiles.desktop.dots]
-dunst = {source = "dunst", target = ".config/dunst"}
-hyprland = {source = "hyprland", target = ".config/hypr"}
 kitty = {source = "kitty", target = ".config/kitty"}
 rofi = {source = "rofi", target = ".config/rofi"}
-wezterm = {source = "wezterm", target = ".config/wezterm"}
-quickshell = {source = "quickshell", target = ".config/quickshell"}
 
 
 [profiles.laptop]
 vars = ["bombadil/laptop_vars.toml"]
 
 [profiles.laptop.dots]
-dunst = {source = "dunst", target = ".config/dunst"}
-hyprland = {source = "hyprland", target = ".config/hypr"}
 kitty = {source = "kitty", target = ".config/kitty"}
 rofi = {source = "rofi", target = ".config/rofi"}
-wezterm = {source = "wezterm", target = ".config/wezterm"}
-quickshell = {source = "quickshell", target = ".config/quickshell"}
+pipewire = {source = "pipewire", target = ".config/pipewire"}
+wireplumber = {source = "wireplumber/wireplumber.conf.d", target = ".config/wireplumber/wireplumber.conf.d"}
+wireplumber_scripts = {source = "wireplumber/scripts", target = ".local/share/wireplumber/scripts"}
 
 [profiles.catppuccin_mocha]
 vars = ["bombadil/catppuccin_mocha.toml"]
