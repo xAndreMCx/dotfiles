@@ -10,12 +10,14 @@ hl.bind("SUPER + E", hl.dsp.exec_cmd(file_browser))
 hl.bind("SUPER + R", hl.dsp.exec_cmd(launcher))
 hl.bind("SUPER + B", hl.dsp.exec_cmd(web_browser))
 hl.bind("SUPER + CTRL + Return", hl.dsp.exec_cmd(calculator))
+hl.bind("SUPER + KP_Enter", hl.dsp.exec_cmd(calculator))
 
 hl.bind("SUPER + SHIFT + Q", hl.dsp.window.close())
 hl.bind("SUPER + M", hl.dsp.exit())
 hl.bind("SUPER + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind("SUPER + SHIFT + J", hl.dsp.layout("togglesplit"))
 hl.bind("SUPER + F", hl.dsp.window.fullscreen())
+hl.bind("SUPER + P", hl.dsp.window.pin())
 
 -- Group keybinds
 hl.bind("SUPER + G", hl.dsp.group.toggle())
@@ -70,7 +72,7 @@ hl.bind("XF86AudioStop", hl.dsp.exec_cmd("playerctl stop"), { locked = true })
 
 -- Macros
 hl.bind("SUPER + ALT + F1", hl.dsp.exec_cmd("~/.config/scripts/spam_click.py 40 0"))
-hl.bind("SUPER + ALT + F1", hl.dsp.exec_cmd("~/.config/scripts/spam_click.py 40 1"))
+hl.bind("SUPER + ALT + F2", hl.dsp.exec_cmd("~/.config/scripts/spam_click.py 40 1"))
 
 -- Discord
 hl.bind("SUPER + F1", hl.dsp.send_shortcut({ mods = "CTRL SHIFT", key = "M", window = "class:^(discord)$" }))
