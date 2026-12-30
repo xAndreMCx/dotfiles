@@ -40,17 +40,54 @@ hl.bind("SUPER + down", hl.dsp.focus({ direction = "down" }))
 hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd('grim -g "$(slurp)" - | tee "$HOME/pictures/screenshots/screenshot-$(date +%Y%m%d-%H%M%S).png" | wl-copy'))
 hl.bind("SUPER + SHIFT + CTRL + S", hl.dsp.exec_cmd("grim ~/pictures/screenshots/screenshot-$(date +%Y%m%d-%H%M%S).png && notify-send 'Screenshot saved'"))
 
-for i = 1, 10 do
-  local key = i % 10 -- 10 maps to key 0
+-- workspace layer: SUPER + W, then 1-0 = main monitor, Q-P (the key under each number) = second monitor
+local used_while_held = false
 
-  -- Switch workspaces
-  hl.bind("SUPER + " .. key, hl.dsp.focus({ workspace = i }))
-  hl.bind("SUPER + ALT + " .. key, hl.dsp.focus({ workspace = i + 10 }))
-
-  -- Move active window to workspace
-  hl.bind("SUPER + SHIFT +" .. key, hl.dsp.window.move({ workspace = i }))
-  hl.bind("SUPER + ALT + SHIFT +" .. key, hl.dsp.window.move({ workspace = i + 10 }))
+local function leave_layer()
+  used_while_held = false
+  hl.dispatch(hl.dsp.submap("reset"))
 end
+
+hl.bind("SUPER + W", function()
+  used_while_held = false
+  hl.dispatch(hl.dsp.submap("workspace"))
+end)
+
+hl.define_submap("workspace", function()
+  local second_monitor_keys = { "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P" }
+
+  local function bind_layer_key(key, action)
+    hl.bind(key, function()
+      hl.dispatch(action)
+      leave_layer()
+    end)
+    hl.bind("SUPER + " .. key, function()
+      used_while_held = true
+      hl.dispatch(action)
+    end)
+  end
+
+  for i = 1, 10 do
+    local targets = { [tostring(i % 10)] = i, [second_monitor_keys[i]] = i + 10 }
+
+    for key, workspace in pairs(targets) do
+      bind_layer_key(key, hl.dsp.focus({ workspace = workspace }))
+      bind_layer_key("SHIFT + " .. key, hl.dsp.window.move({ workspace = workspace }))
+    end
+  end
+
+  -- transparent: still fires after other SUPER binds were used during the hold
+  for _, key in ipairs({ "Super_L", "Super_R" }) do
+    hl.bind(key, function()
+      if used_while_held then
+        leave_layer()
+      end
+    end, { release = true, transparent = true, ignore_mods = true })
+  end
+
+  hl.bind("Escape", leave_layer)
+  hl.bind("SUPER + Escape", leave_layer)
+end)
 
 hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })
