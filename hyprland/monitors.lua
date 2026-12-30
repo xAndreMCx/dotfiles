@@ -13,6 +13,11 @@ hl.monitor({
   position = "-1920x0",
   scale = "1",
 })
+
+for i = 1, 10 do
+  hl.workspace_rule({ workspace = tostring(i), monitor = "DP-1" })
+  hl.workspace_rule({ workspace = tostring(i + 10), monitor = "HDMI-A-1" })
+end
 --{% elif device == "laptop" %}
 hl.monitor({
   output = "eDP-1",
